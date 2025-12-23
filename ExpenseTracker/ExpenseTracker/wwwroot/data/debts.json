@@ -1,0 +1,1 @@
+[{"Id":1,"Title":"Debt #1","Source":"Source","Amount":100,"DueDate":"2025-01-02","ClearedDate":"2025-01-03","Status":1},{"Id":2,"Title":"ASD","Source":"ASD","Amount":20,"DueDate":"2025-01-02","ClearedDate":null,"Status":3}]

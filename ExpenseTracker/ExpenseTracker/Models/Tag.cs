@@ -1,0 +1,12 @@
+﻿using ExpenseTracker.Models.Enums;
+
+namespace ExpenseTracker.Models;
+
+public class Tag
+{
+    public int Id { get; set; }
+    
+    public string Title { get; set; }
+    
+    public TransactionType Type { get; set; } = TransactionType.None;
+}

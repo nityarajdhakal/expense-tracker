@@ -1,0 +1,29 @@
+﻿@inherits LayoutComponentBase
+
+<div class="page">
+    @if (_globalState.User != null)
+    {
+        <div class="sidebar">
+            <NavMenu LogoutHandler="LogoutHandler" />
+        </div>
+    }
+
+    <main>
+        @if (_globalState.User == null)
+        {
+            <div>
+                <CascadingValue Value="@_globalState">
+                    @Body
+                </CascadingValue>
+            </div>
+        }
+        else
+        {
+            <div class="content px-4">
+                <CascadingValue Value="@_globalState">
+                    @Body
+                </CascadingValue>
+            </div>
+        }
+    </main>
+</div>

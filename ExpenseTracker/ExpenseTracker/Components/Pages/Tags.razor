@@ -1,0 +1,115 @@
+﻿@page "/tags"
+@using ExpenseTracker.Models.Enums
+
+<div class="container mt-5">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Tags Management</h3>
+            <button class="btn btn-light btn-sm" type="button" @onclick="OpenCloseTagModal">
+                <i class="fa-solid fa-plus"></i> Add New Tag
+            </button>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-4">Organize your transactions with tags</p>
+
+            <div class="row align-items-center mb-3">
+                <div class="col-lg-6 col-md-12 mb-3 mb-lg-0">
+                    <ul class="nav nav-pills">
+                        <li class="nav-item me-2">
+                            <button class="btn btn-outline-primary @(_tabFilter == "All" ? "active" : "")" @onclick='() => TabFilterHandler("All")'>All (@_allTagsCount)</button>
+                        </li>
+                        <li class="nav-item me-2">
+                            <button class="btn btn-outline-success @(_tabFilter == "Inflows" ? "active" : "")" @onclick='() => TabFilterHandler("Inflows")'>Cash Inflows (@_inflowTagsCount)</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="btn btn-outline-danger @(_tabFilter == "Outflows" ? "active" : "")" @onclick='() => TabFilterHandler("Outflows")'>Cash Outflows (@_outflowTagsCount)</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-lg-6 col-md-12 text-lg-end">
+                    <div class="input-group">
+                        <input type="text" class="form-control shadow-sm" placeholder="Search by Title" @bind="_search">
+                        <button class="btn btn-primary" type="button" @onclick="GetAllTags">
+                            <i class="fa-solid fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var tag in TagModels)
+                        {
+                            <tr>
+                                <td>@(TagModels.IndexOf(tag) + 1).</td>
+                                <td>@tag.Title</td>
+                                <td>@tag.Type</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (IsAddTagModalOpen)
+    {
+        <ModalDialog Title="Add New Tag" Size="lg">
+            <BodyContent>
+                <form @onsubmit="AddTag">
+                    <div class="mb-3">
+                        <label class="form-label required">Title</label>
+                        <input type="text" class="form-control shadow-sm" @bind="Tag.Title" placeholder="Enter the tag title" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Transaction Type</label>
+                        <select class="form-control shadow-sm" @bind="Tag.Type">
+                            <option value="@TransactionType.None">None</option>
+                            <option value="@TransactionType.Inflows">Inflows</option>
+                            <option value="@TransactionType.Outflows">Outflows</option>
+                        </select>
+                    </div>
+                    @if (!string.IsNullOrEmpty(_errorMessage))
+                    {
+                        <div class="alert alert-danger shadow-sm">@_errorMessage</div>
+                    }
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" @onclick="OpenCloseTagModal">Discard</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </form>
+            </BodyContent>
+        </ModalDialog>
+    }
+</div>
+
+<style>
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-outline-primary.active,
+    .btn-outline-success.active,
+    .btn-outline-danger.active {
+        background-color: currentColor;
+        color: #fff;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table th, .table td {
+        vertical-align: middle;
+    }
+</style>

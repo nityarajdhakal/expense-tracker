@@ -1,0 +1,214 @@
+﻿@page "/home"
+
+<h1>Hello!</h1>
+
+Welcome.
+
+@page "/dashboard"
+@using ExpenseTracker.Service
+@using ExpenseTracker.Models
+@using ExpenseTracker.Models.Enums
+
+<div class="container mt-4">
+    <header class="text-center mb-4">
+        <h1 class="text-primary">Expense Tracker Dashboard</h1>
+        <p class="text-secondary">Track your income, expenses, and debts effortlessly</p>
+    </header>
+
+    <!-- Filters Section -->
+    <div class="row mb-4">
+        <div class="col-md-5">
+            <label for="startDate" class="form-label">Start Date</label>
+            <input type="date" id="startDate" class="form-control" @bind="StartDate" />
+        </div>
+        <div class="col-md-5">
+            <label for="endDate" class="form-label">End Date</label>
+            <input type="date" id="endDate" class="form-control" @bind="EndDate" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-primary w-100" @onclick="ApplyFilters">Apply Filters</button>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="row text-center mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3 shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Total Cash Inflows</h5>
+                    <p class="display-6 fw-bold">@TotalInflows.ToString("C")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger mb-3 shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Total Cash Outflows</h5>
+                    <p class="display-6 fw-bold">@TotalOutflows.ToString("C")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3 shadow">
+                <div class="card-body">
+                    <h5 class="card-title">Total Debts</h5>
+                    <p class="display-6 fw-bold">@TotalDebts.ToString("C")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transactions Section -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    Top 5 Highest Transactions
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Amount</th>
+                                <th>Title</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var transaction in TopHighestTransactions)
+                            {
+                                <tr>
+                                    <td>@transaction.Amount.ToString("C")</td>
+                                    <td>@transaction.Title</td>
+                                    <td>@transaction.TransactionDate.ToString("yyyy-MM-dd")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-info text-white">
+                    Top 5 Lowest Transactions
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Amount</th>
+                                <th>Title</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var transaction in TopLowestTransactions)
+                            {
+                                <tr>
+                                    <td>@transaction.Amount.ToString("C")</td>
+                                    <td>@transaction.Title</td>
+                                    <td>@transaction.TransactionDate.ToString("yyyy-MM-dd")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Debts Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white">
+                    Pending Debts
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var debt in PendingDebts)
+                            {
+                                <tr>
+                                    <td>@debt.Title</td>
+                                    <td>@debt.Amount.ToString("C")</td>
+                                    <td>@debt.DueDate.ToString("yyyy-MM-dd")</td>
+                                    <td>@debt.Status</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime? StartDate { get; set; }
+    private DateTime? EndDate { get; set; }
+
+    private decimal TotalInflows { get; set; }
+    private decimal TotalOutflows { get; set; }
+    private decimal TotalDebts { get; set; }
+
+    private List<Transaction> TopHighestTransactions { get; set; } = new();
+    private List<Transaction> TopLowestTransactions { get; set; } = new();
+    private List<Debt> PendingDebts { get; set; } = new();
+
+    protected override Task OnInitializedAsync()
+    {
+        LoadDashboardData();
+        return Task.CompletedTask;
+    }
+
+    private void LoadDashboardData()
+    {
+        var transactions = TransactionService.GetAll();
+
+        TotalInflows = transactions.Where(t => t.Type == TransactionType.Inflows).Sum(t => t.Amount);
+        TotalOutflows = transactions.Where(t => t.Type == TransactionType.Outflows).Sum(t => t.Amount);
+
+        TopHighestTransactions = transactions.OrderByDescending(t => t.Amount).Take(5).ToList();
+        TopLowestTransactions = transactions.OrderBy(t => t.Amount).Take(5).ToList();
+
+        var debts = DebtService.GetAll();
+
+        TotalDebts = debts.Sum(d => d.Amount);
+        PendingDebts = debts.Where(d => d.Status != DebtStatus.Cleared).ToList();
+    }
+
+    private void ApplyFilters()
+    {
+        if (StartDate.HasValue && EndDate.HasValue)
+        {
+            var transactions = TransactionService.GetAll()
+                .Where(t => t.TransactionDate >= StartDate && t.TransactionDate <= EndDate)
+                .ToList();
+
+            TotalInflows = transactions.Where(t => t.Type == TransactionType.Inflows).Sum(t => t.Amount);
+            TotalOutflows = transactions.Where(t => t.Type == TransactionType.Outflows).Sum(t => t.Amount);
+
+            TopHighestTransactions = transactions.OrderByDescending(t => t.Amount).Take(5).ToList();
+            TopLowestTransactions = transactions.OrderBy(t => t.Amount).Take(5).ToList();
+
+            var debts = DebtService.GetAll()
+                .Where(d => d.DueDate.ToDateTime(TimeOnly.MinValue) >= StartDate && d.DueDate.ToDateTime(TimeOnly.MinValue) <= EndDate)
+                .ToList();
+
+            PendingDebts = debts.Where(d => d.Status != DebtStatus.Cleared).ToList();
+        }
+    }
+}
+
+
+

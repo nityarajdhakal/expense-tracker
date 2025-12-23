@@ -1,0 +1,89 @@
+﻿<div class="top-row ps-3 navbar"
+     style="background: linear-gradient(135deg, #ff7f50, #1e90ff);"
+    <div class="container-fluid">
+        <a class="navbar-brand fs-4 fw-bold text-white"
+           style="padding: 8px 20px; border-radius: 8px;">
+            Expense Tracker
+        </a>
+    </div>
+</div>
+
+<input type="checkbox" id="menuToggle" title="Navigation menu" class="navbar-toggler" />
+
+<div class="sidebar nav-scrollable shadow-lg">
+    <nav class="d-flex flex-column align-items-start py-4">
+        <!-- Dashboard -->
+        <div class="nav-item w-100 px-3 mb-2">
+            <NavLink class="nav-link d-flex align-items-center text-white p-3 rounded bg-success" href="" Match="NavLinkMatch.All">
+                <i class="fa-solid fa-house-chimney me-3"></i> Dashboard
+            </NavLink>
+        </div>
+
+        <!-- Tags -->
+        <div class="nav-item w-100 px-3 mb-2">
+            <NavLink class="nav-link d-flex align-items-center text-white p-3 rounded bg-success" href="tags">
+                <i class="fa-solid fa-tags me-3"></i> Tags
+            </NavLink>
+        </div>
+
+        <!-- Transactions -->
+        <div class="nav-item w-100 px-3 mb-2">
+            <NavLink class="nav-link d-flex align-items-center text-white p-3 rounded bg-success" href="transactions">
+                <i class="fa-solid fa-money-check-dollar me-3"></i> Transactions
+            </NavLink>
+        </div>
+
+        <!-- Debts -->
+        <div class="nav-item w-100 px-3 mb-2">
+            <NavLink class="nav-link d-flex align-items-center text-white p-3 rounded bg-success" href="debts">
+                <i class="fa-solid fa-file-invoice-dollar me-3"></i> Debts
+            </NavLink>
+        </div>
+
+        <!-- Logout -->
+        <div class="nav-item w-100 px-3">
+            <NavLink class="nav-link d-flex align-items-center text-white p-3 rounded bg-success" role="button" @onclick="LogoutHandler">
+                <i class="fa-solid fa-right-from-bracket me-3"></i> Logout
+            </NavLink>
+        </div>
+    </nav>
+</div>
+
+<style>
+    /* Sidebar container */
+    .sidebar {
+        width: 250px;
+        height: 100vh;
+        background: linear-gradient(135deg, #ff7f50, #1e90ff);
+        color: white;
+    }
+
+    /* Top Navbar */
+    .top-row {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    /* NavLink hover styles */
+    .nav-link {
+        transition: all 0.3s ease-in-out;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+        .nav-link:hover {
+            transform: scale(1.05);
+            background-color: rgba(255, 255, 255, 0.2) !important;
+        }
+
+    /* Sidebar Scrollable Area */
+    .nav-scrollable {
+        overflow-y: auto;
+    }
+
+    /* Icon Styling */
+    .nav-link i {
+        font-size: 1.2rem;
+        color: #ffffff;
+    }
+</style>
+

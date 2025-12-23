@@ -1,0 +1,168 @@
+﻿@page "/debts"
+@using ExpenseTracker.Models.Enums
+
+<div class="container mt-5">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Debts</h3>
+            <div>
+                <button class="btn btn-light btn-sm me-2" type="button" @onclick="OpenCloseDebtModal">
+                    <i class="fa-solid fa-plus"></i> Add New Debt
+                </button>
+                <span class="badge bg-secondary">Total Pending Dues: @_totalPendingDue</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-4">Track and manage your debts efficiently</p>
+
+            <div class="row align-items-center mb-4">
+                <div class="col-lg-6 col-md-12 mb-3 mb-lg-0">
+                    <ul class="nav nav-pills">
+                        <li class="nav-item me-2">
+                            <button class="btn btn-outline-primary @(_tabFilter == "All" ? "active" : "")" @onclick='() => TabFilterHandler("All")'>All (@_allDebtsCount)</button>
+                        </li>
+                        <li class="nav-item me-2">
+                            <button class="btn btn-outline-success @(_tabFilter == "Cleared" ? "active" : "")" @onclick='() => TabFilterHandler("Cleared")'>Cleared (@_clearedDebtsCount)</button>
+                        </li>
+                        <li class="nav-item me-2">
+                            <button class="btn btn-outline-warning @(_tabFilter == "Pending" ? "active" : "")" @onclick='() => TabFilterHandler("Pending")'>Pending (@_pendingDebtsCount)</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="btn btn-outline-danger @(_tabFilter == "Past Due" ? "active" : "")" @onclick='() => TabFilterHandler("Past Due")'>Past Due (@_pastDueDebtsCount)</button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-lg-6 col-md-12 text-lg-end">
+                    <div class="input-group">
+                        <input type="text" class="form-control shadow-sm" placeholder="Search by Title or Source" @bind="_search">
+                        <input type="date" class="form-control shadow-sm mx-2" @bind="_startDate" />
+                        <input type="date" class="form-control shadow-sm mx-2" @bind="_endDate" />
+                        <button class="btn btn-primary" type="button" @onclick="GetAllDebts">
+                            <i class="fa-solid fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th>Amount</th>
+                            <th>Source</th>
+                            <th>Status</th>
+                            <th>Due Date</th>
+                            <th>Cleared Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var debt in DebtModels)
+                        {
+                            <tr>
+                                <td>@(DebtModels.IndexOf(debt) + 1).</td>
+                                <td class='@(debt.Status == DebtStatus.Cleared ? "text-decoration-line-through" : "")'>@debt.Title</td>
+                                <td>@debt.Amount</td>
+                                <td>@debt.Source</td>
+                                <td>@debt.Status</td>
+                                <td>@debt.DueDate.ToString("dd.MM.yyyy")</td>
+                                <td>@debt.ClearedDate?.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @if (debt.Status != DebtStatus.Cleared)
+                                    {
+                                        <button class="btn btn-outline-secondary btn-sm" type="button" @onclick="() => OpenCloseClearDebtModal(debt.Id)">
+                                            <i class="fa-solid fa-pen"></i> Clear
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (IsAddDebtModalOpen)
+    {
+        <ModalDialog Title="Add Debt" Size="lg">
+            <BodyContent>
+                <form @onsubmit="AddDebt">
+                    <div class="mb-3">
+                        <label class="form-label required">Title</label>
+                        <input type="text" class="form-control shadow-sm" @bind="Debt.Title" placeholder="Enter the debt title" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Amount</label>
+                        <input type="number" class="form-control shadow-sm" @bind="Debt.Amount" placeholder="Enter the debt amount" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Source</label>
+                        <input type="text" class="form-control shadow-sm" @bind="Debt.Source" placeholder="Enter the debt source" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label required">Due Date</label>
+                        <input type="date" class="form-control shadow-sm" @bind="Debt.DueDate" />
+                    </div>
+                    @if (!string.IsNullOrEmpty(_errorMessage))
+                    {
+                        <AlertMessage Type="danger" Message="@_errorMessage" />
+                    }
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" @onclick="OpenCloseDebtModal">Discard</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </form>
+            </BodyContent>
+        </ModalDialog>
+    }
+
+    @if (IsClearDebtModalOpen)
+    {
+        <ModalDialog Title="Clear Debt" Size="lg">
+            <BodyContent>
+                <form @onsubmit="ClearDebt">
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Are you sure you want to clear the debt for @DebtModel.Title due on @DebtModel.DueDate.ToString("dd.MM.yyyy")?
+                        </label>
+                    </div>
+                    @if (!string.IsNullOrEmpty(_errorMessage))
+                    {
+                        <AlertMessage Type="danger" Message="@_errorMessage" />
+                    }
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" @onclick="() => OpenCloseClearDebtModal(DebtModel.Id)">Discard</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </form>
+            </BodyContent>
+        </ModalDialog>
+    }
+</div>
+
+<style>
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-outline-primary.active,
+    .btn-outline-success.active,
+    .btn-outline-warning.active,
+    .btn-outline-danger.active {
+        background-color: currentColor;
+        color: #fff;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table th, .table td {
+        vertical-align: middle;
+    }
+</style>

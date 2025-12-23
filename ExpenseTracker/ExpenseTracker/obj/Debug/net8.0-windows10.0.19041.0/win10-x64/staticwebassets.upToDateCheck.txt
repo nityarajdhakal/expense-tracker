@@ -1,0 +1,10 @@
+wwwroot\css\app.css
+wwwroot\css\bootstrap\bootstrap.min.css
+wwwroot\css\bootstrap\bootstrap.min.css.map
+wwwroot\data\debts.json
+wwwroot\data\tags.json
+wwwroot\data\transactions.json
+wwwroot\data\users.json
+wwwroot\favicon.png
+wwwroot\index.html
+wwwroot\tracker.png
